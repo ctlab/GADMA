@@ -20,6 +20,7 @@ from ..utils import PopulationSizeVariable, \
     ContinuousVariable, DynamicVariable, GrowthRateVariable, \
     SelectionVariable, FractionVariable, DemographicVariable
 from ..data import extract_chromosomes_from_vcf, is_vcf_file
+from ..data import CoalescenceDataHolder, is_tree_sequence_file
 from ..data import create_recombination_maps_from_rate
 from ..data import create_bed_files_and_extract_chromosomes
 import warnings
@@ -206,7 +207,8 @@ class SettingsStorage(object):
                     'const_for_mutation_strength',
                     'const_for_mutation_rate',
                     'mutation_rate', 'recombination_rate',
-                    'time_to_print_summary']
+                    'time_to_print_summary', 'min_bin_time',
+                    'block_length']
     _probs_attrs = ['mean_mutation_strength', 'mean_mutation_rate',
                     'p_mutation', 'p_crossover', 'p_random']
     _bool_attrs = ['outgroup', 'linked_snp_s', 'only_sudden',
@@ -216,10 +218,12 @@ class SettingsStorage(object):
                    'generate_x_transform', 'global_log_transform',
                    'local_log_transform', 'inbreeding', 'selection',
                    'dominance', 'ancestral_size_as_parameter',
-                   'ancestral_state_misid_error']
+                   'ancestral_state_misid_error', 'fit_time_scale',
+                   'polish_estimates']
     _int_list_attrs = ['pts', 'initial_structure', 'final_structure',
                        'projections']
-    _float_list_attrs = ['lower_bound', 'upper_bound']
+    _float_list_attrs = ['lower_bound', 'upper_bound',
+                         'coalescence_bin_edges']
     _probs_list_attrs = ['fractions']
     _attrs_with_equal_len = ['initial_structure', 'final_structure',
                              'population_labels', 'projections']
@@ -234,7 +238,9 @@ class SettingsStorage(object):
     _data_holder_attrs = ['projections', 'outgroup',
                           'population_labels', 'sequence_length',
                           "preprocessed_data", "recombination_maps",
-                          'bed_files_dir', 'non_ascertained_pops']
+                          'bed_files_dir', 'non_ascertained_pops',
+                          'coalescence_bin_edges', 'min_bin_time',
+                          'fit_time_scale', 'block_length']
     _bounds_attrs = ['min_n', 'max_n', 'min_t', 'max_t', 'min_m', 'max_m',
                      'dynamics']
     _bounds_lists = ['lower_bound', 'upper_bound', 'parameter_identifiers']
@@ -492,7 +498,32 @@ class SettingsStorage(object):
         # 3.1 If new_file we need to create data_holder
         if name == 'input_data':
             files = [name.strip() for name in value.split(",")]
-            if len(files) > 1:
+            # pairwise coalescence times: paircoal counts file (.npz) or
+            # tree sequences (one per chromosome) followed by popmap file
+            coal_data = (len(files) == 1 and files[0].endswith(".npz")) or\
+                is_tree_sequence_file(files[0])
+            if coal_data:
+                if is_tree_sequence_file(files[0]):
+                    assert len(files) >= 2 and \
+                        not is_tree_sequence_file(files[-1]), \
+                        "Tree sequences should be set together with popmap"\
+                        " file: tree_file_1, ..., tree_file_n, popmap_file"
+                    tree_files, popmap_file = files[:-1], files[-1]
+                else:
+                    tree_files, popmap_file = files[0], None
+                data_holder = CoalescenceDataHolder(
+                    tree_files,
+                    popmap_file=popmap_file,
+                    projections=self.projections,
+                    outgroup=self.outgroup,
+                    population_labels=self.population_labels,
+                    sequence_length=self.sequence_length,
+                    coalescence_bin_edges=self.coalescence_bin_edges,
+                    min_bin_time=self.min_bin_time,
+                    fit_time_scale=self.fit_time_scale,
+                    block_length=self.block_length,
+                )
+            elif len(files) > 1:
                 n_files = len(files)
                 assert n_files <= 2, "Input file could take maximum two "\
                                      "files: SFS file or VCF file with popmap"\
@@ -508,7 +539,9 @@ class SettingsStorage(object):
                 extension = value[value.rfind('.'):].lower()
                 if is_vcf_file(value):
                     extension = ".vcf"
-            if extension == ".vcf":
+            if coal_data:
+                pass  # data_holder is created above
+            elif extension == ".vcf":
                 assert len(files) != 1, "VCF file should be set together with"\
                                         " popmap file. Popmap file is missed,"\
                                         " please set it as: vcf_file, "\
@@ -1475,7 +1508,8 @@ class SettingsStorage(object):
                              "generated")
 
     def Nanc_will_be_available(self):
-        if self.ancestral_size_as_parameter:
+        # paircoal engine always has the ancestral size as a parameter
+        if self.ancestral_size_as_parameter or self.engine == "paircoal":
             return True
         mu_is_set = self.mutation_rate is not None
         L_is_set = self.sequence_length is not None
@@ -1512,6 +1546,13 @@ class SettingsStorage(object):
                         warnings.warn(
                             f"Code for momi2 will not be generated as {msg}"
                         )
+                    continue
+                # paircoal needs coalescence data, other engines cannot
+                # use it
+                coal_data = isinstance(self.data_holder,
+                                       CoalescenceDataHolder)
+                if (engine.id == "paircoal") != coal_data and \
+                        engine.id != "demes":
                     continue
                 # conditions for momentsLD
                 if (engine.id == "momentsLD" and
@@ -1795,6 +1836,39 @@ class SettingsStorage(object):
                             f"and remove unexpected args."
                         )
 
+        if self.engine == "paircoal":
+            for option, value in [("Selection", self.selection),
+                                  ("Dominance", self.dominance),
+                                  ("Inbreeding", self.inbreeding),
+                                  ("Ancestral state misid error",
+                                   self.ancestral_state_misid_error)]:
+                if value:
+                    raise ValueError(f"`{option}` is not supported by "
+                                     "paircoal engine.")
+            if not isinstance(self.data_holder, CoalescenceDataHolder):
+                raise ValueError(
+                    "paircoal engine needs pairwise coalescence data: a "
+                    "paircoal counts file (.npz) or tree sequences with "
+                    "popmap file as `Input data`."
+                )
+            if all([
+                not self.ancestral_size_as_parameter,
+                not (self.fixed_ancestral_size and self.custom_filename)
+            ]):
+                warnings.warn(
+                    "paircoal engine works in physical units and needs "
+                    "ancestral size as parameter. The option "
+                    "`Ancestral size as parameter` is set to `True`"
+                )
+                self.ancestral_size_as_parameter = True
+            if not self.linked_snp_s:
+                warnings.warn(
+                    "The likelihood of paircoal engine is a composite "
+                    "likelihood, AIC is not valid for it. The option "
+                    "`Linked SNP's` is set to `True`, CLAIC is used instead."
+                )
+                self.linked_snp_s = True
+
         if self.engine == "momentsLD":
             if all([
                 not self.ancestral_size_as_parameter,
@@ -1960,6 +2034,8 @@ class SettingsStorage(object):
             cites.append([reason, momentsLD_cites])
         elif self.engine == "momi2":
             cites.append([reason, [citations.momi_citation]])
+        elif self.engine == "paircoal":
+            cites.append([reason, [citations.paircoal_citation]])
         else:
             raise AssertionError("Unknown engine")
 

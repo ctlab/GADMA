@@ -1,0 +1,22 @@
+Data reading
+Number of populations: 1
+Projections: [4]
+Population labels: ['Pop 1']
+Outgroup: True
+[92m--Successful data reading (0.00 s)--[0m
+
+[92m--Successful arguments parsing--[0m
+
+Bootstrap data reading
+Number of files found: 0
+[92m--Successful bootstrap data reading (0.00 s)--[0m
+
+Parameters of launch are saved in output directory: /Users/rasmus_nielsen/Library/CloudStorage/Dropbox/Mac (2)/Desktop/Projects/GADMA/tests/output_dir/params_file
+All output is saved in output directory: /Users/rasmus_nielsen/Library/CloudStorage/Dropbox/Mac (2)/Desktop/Projects/GADMA/tests/output_dir/GADMA.log
+
+[94m--Start pipeline--[0m
+
+[000:00:05]
+All best by log-likelihood models
+Number	Log-likelihood	Model	Units
+Run 1	-1.49	(nuB=0.3163,	nuF=6.49863,	TB=2e-05,	TF=1.19317)	f	(theta =  0.29)	genetic

@@ -1,6 +1,16 @@
 Changelogs
 ==============
 
+[Unreleased]
+------------
+
+1. New engine ``paircoal`` for demographic inference from pairwise coalescence
+   times read off tree sequences, e.g. inferred ancestral recombination graphs
+   (requires the ``paircoal`` package). Supports ancient samples, CLAIC from
+   genome blocks and Godambe confidence intervals
+   (``gadma-get_confidence_intervals_for_coalescence``). See
+   :ref:`paircoal engine <paircoal_engine>`.
+
 [2.0.3] - 2025-04-17
 --------------------
 Minor release of GADMA with few fixes of known bugs and new feature.

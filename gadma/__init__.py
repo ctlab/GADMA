@@ -53,6 +53,14 @@ try:
     import demesdraw
 except ImportError:
     demesdraw = None
+try:
+    import paircoal
+except ImportError:
+    paircoal = None
+try:
+    import tskit
+except ImportError:
+    tskit = None
 
 # try:
 #     import GPy
@@ -85,12 +93,16 @@ dadi_available = dadi is not None
 momi_available = momi is not None
 demes_available = demes is not None
 demesdraw_available = demesdraw is not None
+paircoal_available = paircoal is not None
+tskit_available = (tskit is not None and
+                   hasattr(tskit.TreeSequence, "pair_coalescence_counts"))
 
 # GPy_available = GPy is not None
 # GPyOpt_available = GPyOpt is not None
 bayesmark_available = bayesmark is not None
 
 from .data import DataHolder, SFSDataHolder, VCFDataHolder  # NOQA
+from .data import CoalescenceDataHolder  # NOQA
 from .engines import get_engine, all_engines  # NOQA
 from .engines import all_available_engines, all_simulation_engines  # NOQA
 from .engines import all_drawing_engines  # NOQA

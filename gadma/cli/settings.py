@@ -51,6 +51,12 @@ ancestral_state_misid_error = False
 ld_kwargs = None
 region_len = 6400000
 preprocessed_data = None
+# paircoal engine (pairwise coalescence times)
+coalescence_bin_edges = None
+min_bin_time = 0.0
+fit_time_scale = False
+block_length = 5000000.0
+polish_estimates = False
 
 # Custom model
 custom_filename = None

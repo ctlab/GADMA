@@ -8,6 +8,8 @@ When bootstrapped data is ready, one should run two scripts ``gadma-run_ls_on_bo
 The confidence interval for the momentsLD engine is calculated in a different way. GADMA has special script for this called ``gadma-get_confidence_intervals_for_ld``.
 The description of how to use this script is given below.
 
+Confidence intervals for the paircoal engine are computed from the data directly, without bootstrap, by the script ``gadma-get_confidence_intervals_for_coalescence`` (see :ref:`below <ci_paircoal>`).
+
 Run local search on bootstrapped data
 ----------------------------------------
 The first script ``gadma-run_ls_on_boot_data`` runs local search from known optimum for initial AFS (the one that GADMA found) for each AFS from bootstrap. The usage is following:
@@ -126,5 +128,44 @@ during the run, they were not saved: please compute them with ``gadma-precompute
     optional arguments:
       -h, --help  show this help message and exit
 
+.. _ci_paircoal:
 
+Confidence intervals for the paircoal engine
+--------------------------------------------
 
+The log-likelihood of the ``paircoal`` engine is a composite likelihood, so
+its curvature gives too narrow intervals. ``gadma-get_confidence_intervals_for_coalescence``
+uses the Godambe (sandwich) covariance H^-1 J H^-1 instead, where H is the
+expected information and J is estimated from the genome blocks of the data
+(``Block length``). No bootstrap is needed. The script takes the code file
+of the best model:
+
+.. code-block:: console
+
+    $ gadma-get_confidence_intervals_for_coalescence out_dir/best_logLL_model_paircoal_code.py
+
+    Godambe (sandwich) 95% confidence intervals from 100 genome blocks.
+    Units: sizes are diploid effective sizes, times are in generations, migration rates are per lineage per generation.
+    sd(log) is the standard deviation of the logarithm of the parameter (of the estimate itself for time_scale_log).
+
+    Parameter             Estimate     Lower 95%     Upper 95%   sd(log)
+    Nanc                   9996.18       9881.15       10112.5    0.0059
+    nu_1                   21505.4       19988.4       23137.5    0.0373
+    nu_2                   1814.53       1621.37       2030.71    0.0574
+    t1                     2995.75       2968.11       3023.65    0.0047
+    nu11                   19749.5       18435.4       21157.2    0.0351
+    nu12                   28023.5       25903.2       30317.4    0.0401
+    m1_12               4.4606e-05   3.70407e-05   5.37164e-05    0.0948
+    m1_21              0.000229575   0.000207813   0.000253616    0.0508
+
+Intervals are computed for the logarithms of the parameters and transformed
+back. Parameters equal to 0 get no interval; parameters that the data do
+not identify get infinite intervals.
+
+If the counts file contains several posterior samples of an inferred ARG,
+the model is re-fitted to each sample and the variances are combined by
+Rubin's rules: the mean of the Godambe variances plus (1 + 1/D) times the
+variance of the estimates between the D samples. This adds the uncertainty
+of the ARG inference (but not systematic errors shared by all samples). The
+columns ``sd(genome)`` and ``sd(ARG)`` show the two parts; 10 or more ARG
+samples are recommended. Option ``--no-draws`` ignores the samples.

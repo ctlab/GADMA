@@ -27,6 +27,7 @@ Data formats
    fs_data_format
    snp_data_format
    obs_data_format
+   coal_data_format
 
 GADMA supports several types of input data, which are familiar to anyone who has used ``dadi`` or ``moments`` in the past:
 
@@ -34,6 +35,7 @@ GADMA supports several types of input data, which are familiar to anyone who has
    * `Frequency spectrum file format (.fs or .sfs) <fs_data_format.rst>`__
    * `SNP data format (.txt) <snp_data_format.rst>`__
    * `Fastsimcoal2 frequency spectrum file format (.obs) <obs_data_format.rst>`__
+   * `Pairwise coalescence times: tree sequences (.trees, .tsz + popmap file) or paircoal counts file (.npz) <coal_data_format.rst>`__ - for the ``paircoal`` engine only
 
 Input file can be specified to GADMA in two ways:
 

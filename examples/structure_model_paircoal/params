@@ -1,0 +1,19 @@
+# Inference from pairwise coalescence times with the paircoal engine.
+Output directory : gadma_result
+Input data : chr1.trees, chr2.trees, chr3.trees, chr4.trees, chr5.trees, popmap
+Engine : paircoal
+
+# one epoch after the split of two populations
+Initial structure : 1,1
+Final structure : 1,1
+
+# genome blocks for CLAIC and confidence intervals: the example genome is
+# small (100 Mb), so 2 Mb blocks give 50 blocks
+Block length : 2000000
+
+Time for generation : 1
+Units of time in drawing : generations
+
+Number of repeats : 4
+Number of processes : 4
+Global maxeval : 2000

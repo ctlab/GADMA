@@ -8,3 +8,7 @@ momentsLD_citation_1 = "Ragsdale and Gravel, 2019: https://doi.org/10.1371/journ
 momentsLD_citation_2 = "Ragsdale and Gravel, 2020: https://doi.org/10.1093/molbev/msz265"  # NOQA
 momi_citation = "Kamm et al., 2020: https://doi.org/10.1080/01621459.2019.1635482"  # NOQA
 claic_citation = "Coffman et al., 2016: https://doi.org/10.1093/molbev/msv255"  # NOQA
+
+paircoal_citation = "Nielsen R. paircoal: likelihood of binned pairwise "\
+                    "coalescence times under demographic models. "\
+                    "(in preparation)"
