@@ -18,6 +18,8 @@ GADMA provides the following choice of engines for demographic inference:
     - ``moments`` (by default)
     - ``momi2``
     - ``momentsLD``
+    - ``paircoal`` (pairwise coalescence times, e.g. from inferred ARGs;
+      see :ref:`below <paircoal_engine_section>`)
 
 In order to choose engine:
 
@@ -39,50 +41,57 @@ Engine comparison
      - ``moments``
      - ``momi2``
      - ``momentsLD``
-
+     - ``paircoal``
    * - Max pop. num. custom model
      - 5
      - 5
      - ∞
      - 5
-
+     - ∞
    * - Max pop. num. structure model
      - 3
      - 3
      - 3
      - 3
-
+     - 3
    * - VCF input data
      - ✅
      - ✅
      - ✅
      - ✅
+     - ❌ (ARGs)
    * - SFS input data
      - ✅
      - ✅
      - ✅
      - ❌ (LD stats)
+     - ❌ (ARGs)
    * - Can simulate data
      - ✅
      - ✅
      - ✅ (``msprime``)
+     - ❌
      - ❌
    * - Recombination rate
      - ❌
      - ❌
      - ❌
      - ✅
+     - ❌
    * - Model plotting
      - ❌
      - ✅
      - ✅*
+     - ❌
      - ❌
    * - Fast multinom inference
      - ✅
      - ✅
      - ❌
      - ❌
+     - ❌
    * - Exponential size function
+     - ✅
      - ✅
      - ✅
      - ✅
@@ -92,18 +101,22 @@ Engine comparison
      - ✅
      - ❌
      - ✅
+     - ✅
    * - Continuous migration
      - ✅
      - ✅
      - ❌
+     - ✅
      - ✅
    * - Selection coefficients
      - ✅
      - ✅
      - ❌
      - ❌
+     - ❌
    * - Inbreeding coefficients
      - ✅
+     - ❌
      - ❌
      - ❌
      - ❌
@@ -112,6 +125,13 @@ Engine comparison
      - ✅
      - ❌
      - ❌
+     - ❌
+   * - Tree sequences (ARGs) input
+     - ❌
+     - ❌
+     - ❌
+     - ❌
+     - ✅
 
 \* No migrations are drawn
 
@@ -229,3 +249,34 @@ LD statistics are evaluated across several regions of a given sequence. GADMA al
 .. toctree::
 
    moments_ld_engine
+
+.. _paircoal_engine_section:
+
+paircoal
+========
+
+``paircoal`` engine does not use allele frequencies or LD statistics. Its data
+are pairwise coalescence times: for every pair of sampled haplotypes and every
+position of the genome, the time of the pair's most recent common ancestor.
+These times are read off tree sequences, e.g. ancestral recombination graphs
+(ARGs) inferred from the data. The engine requires the
+`paircoal <https://github.com/ras-nielsen/paircoal>`__ package (and
+``tskit`` >= 0.6 for tree sequences). Full description is
+:ref:`here <paircoal_engine>`.
+
+.. code-block:: none
+
+    # param file
+    ...
+    Engine : paircoal
+    # tree sequences (one per chromosome) and popmap file
+    Input data : chr1.trees, chr2.trees, popmap
+    # or a paircoal counts file
+    # Input data : counts.npz
+    # leave out bins younger than 1000 generations
+    Min bin time : 1000
+    ...
+
+.. toctree::
+
+   paircoal_engine

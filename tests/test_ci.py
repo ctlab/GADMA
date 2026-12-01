@@ -24,6 +24,8 @@ class TestConfidenceIntervals(unittest.TestCase):
             os.remove(params_file)
 
         for engine in all_engines():
+            if engine.id == "paircoal":
+                continue  # tested in test_paircoal_engine.py
             # momentsLD has different method for CI evaluation
             if engine.id == "momentsLD":
                 continue
@@ -170,6 +172,8 @@ class TestConfidenceIntervals(unittest.TestCase):
         warnings.filterwarnings(action='ignore', category=UserWarning,
                         module='.*\.stats', lineno=1604)
         for engine in all_engines():
+            if engine.id == "paircoal":
+                continue  # tested in test_paircoal_engine.py
             if engine.id == "momentsLD":
                 results = os.path.join(DATA_DIR, "ci_test_ld", "ci_results.csv")
                 incorrect_data_for_ci_ld = os.path.join(

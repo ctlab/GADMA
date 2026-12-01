@@ -582,6 +582,8 @@ class TestInference(unittest.TestCase):
     @pytest.mark.timeout(0)
     def test_inference_ga(self):
         for engine in all_engines():
+            if engine.id == "paircoal":
+                continue  # tested in test_paircoal_engine.py
             with self.subTest(engine=engine.id):
                 if engine.id == "dadi":
                     args = ([4, 6, 8],)
@@ -672,6 +674,8 @@ class TestInference(unittest.TestCase):
         dirname = os.path.join(EXAMPLE_FOLDER, "DATA",
                                "sfs", 'YRI_CEU_test_boots')
         for engine in all_engines():
+            if engine.id == "paircoal":
+                continue  # tested in test_paircoal_engine.py
             if engine.id == "momentsLD":
                 continue
             projections = (3, 3)
@@ -755,6 +759,8 @@ class TestInference(unittest.TestCase):
         pts = [4, 6, 8]
         eps = 1e-2
         for engine in all_engines():
+            if engine.id == "paircoal":
+                continue  # tested in test_paircoal_engine.py
             if engine.id not in ["dadi", "moments"]:
                 continue
             module = engine.base_module
@@ -837,6 +843,8 @@ class TestInference(unittest.TestCase):
                   "m1_12": 1.0}
         names_with_influence = ["t1", "nu11", "nu12", "m1_12"]
         for engine in all_engines():
+            if engine.id == "paircoal":
+                continue  # tested in test_paircoal_engine.py
             if engine.id not in ["dadi", "moments"]:
                 continue
             module = engine.base_module

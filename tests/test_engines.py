@@ -1402,6 +1402,8 @@ class TestEngines(unittest.TestCase):
                 values.append(np.random.choice(["Sud", "Exp"]))
 
         for engine in all_available_engines():
+            if engine.id == "paircoal":
+                continue  # tested in test_paircoal_engine.py
             if not engine.can_draw_comp:
                 continue
             if engine.id == "momentsLD":
@@ -1426,6 +1428,8 @@ class TestEngines(unittest.TestCase):
                 engine.draw_data_comp_plot(values, **kwargs, save_file=None)
 
         for engine in all_available_engines():
+            if engine.id == "paircoal":
+                continue  # tested in test_paircoal_engine.py
             if not engine.can_draw_model:
                 continue
             engine.model = dm
@@ -1445,6 +1449,8 @@ class TestEngines(unittest.TestCase):
         values = [el if el != "Lin" else "Exp" for el in values]
 
         for engine in all_available_engines():
+            if engine.id == "paircoal":
+                continue  # tested in test_paircoal_engine.py
             if engine.id == "momentsLD":
                 # Evaluation test for momentsLD is separate
                 continue

@@ -18,6 +18,10 @@ Output directory :
 #    Input data can be in the form of an SFS file (should end with .fs), 
 #    a SNP file in Dadi format (should end with .txt), or a 
 #    VCF file along with a popmap file (sample population map).
+#    For the paircoal engine (pairwise coalescence times, e.g. from
+#    inferred ARGs) it is a paircoal counts file (should end with .npz)
+#    or tree sequences (one per chromosome, .trees or .tsz) followed by
+#    a popmap file: chr1.trees, chr2.trees, popmap
 Input data : 
 
 #    'Population labels' consist of a sequence of population names 
@@ -84,6 +88,27 @@ Engine :
 #    Default: Let n = max number of individuals in one population, 
 #    then pts = n, n+10, n+20
 Pts : 
+
+#    Options of the paircoal engine (pairwise coalescence times).
+#    Bin edges in generations (starting at 0) for the coalescence times
+#    when the data are tree sequences; the last bin is open-ended.
+#    Default: 0 and 50 * 1.15^k up to 5e6 generations
+Coalescence bin edges : 
+
+#    Bins that start earlier than this time (in generations) are left out
+#    of the likelihood, e.g. because inferred ARGs have too many very
+#    recent branches. Default: 0
+Min bin time : 
+
+#    If True, a common stretch of all coalescence times (e.g. caused by
+#    an error in the mutation rate used to date the ARG) is fitted.
+#    Default: False
+Fit time scale : 
+
+#    Length of genome blocks (bp) for the composite-likelihood information
+#    criterion (CLAIC) and confidence intervals, for tree sequences.
+#    Default: 5000000
+Block length : 
 
 #!!!
 #    Print parameters of the model in units of N_ref = N_A.

@@ -1,4 +1,5 @@
 from .data import DataHolder, SFSDataHolder, VCFDataHolder  # NOQA
+from .data import CoalescenceDataHolder, is_tree_sequence_file  # NOQA
 from .data_utils import get_defaults_from_vcf_format, ploidy_from_vcf  # NOQA
 from .data_utils import check_population_labels_vcf, check_projections_vcf  # NOQA
 from .data_utils import check_and_return_projections_and_labels  # NOQA

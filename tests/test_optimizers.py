@@ -662,6 +662,8 @@ class TestCoreRun(unittest.TestCase):
         gadma.core.core.job(0, shared_dict, settings)
 
         for engine in all_engines():
+            if engine.id == "paircoal":
+                continue  # tested in test_paircoal_engine.py
             print(engine.id)
             if engine.id != "momentsLD":
                 try:

@@ -36,3 +36,11 @@ Moments engine
    :members:
    :undoc-members:
    :show-inheritance:
+
+paircoal engine
+***************
+
+.. automodule:: gadma.engines.paircoal_engine
+   :members:
+   :undoc-members:
+   :show-inheritance:

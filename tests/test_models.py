@@ -84,6 +84,8 @@ class TestModels(unittest.TestCase):
 
     def test_custom_dm_init(self):
         for engine in all_engines():
+            if engine.id == "paircoal":
+                continue  # tested in test_paircoal_engine.py
             with self.subTest(engine=engine.id):
                 filename = f"demographic_model_{engine.id}_YRI_CEU.py"
                 location = os.path.join(EXAMPLE_FOLDER, "MODELS", filename)
@@ -325,6 +327,8 @@ class TestModels(unittest.TestCase):
 
         data = SFSDataHolder(YRI_CEU_DATA, sequence_length=4e6)
         for engine in all_engines():
+            if engine.id == "paircoal":
+                continue  # tested in test_paircoal_engine.py
             if engine.id == "momentsLD":
                 continue
             with self.subTest(engine=engine.id):
@@ -681,6 +685,8 @@ class TestModels(unittest.TestCase):
 
         ld_curves_drawn = False
         for engine in all_available_engines():
+            if engine.id == "paircoal":
+                continue  # tested in test_paircoal_engine.py
             #print("!!!", engine)
             models = [model1, model2, model3, model5, model6]
             if engine.id == "momentsLD":

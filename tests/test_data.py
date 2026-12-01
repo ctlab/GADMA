@@ -303,12 +303,16 @@ class TestDataHolder(unittest.TestCase):
     @pytest.mark.timeout(0)
     def test_sfs_data_reading(self):
         for engine in all_engines():
+            if engine.id == "paircoal":
+                continue  # tested in test_paircoal_engine.py
             if SFSDataHolder in engine.supported_data:
                 self._test_sfs_reading(engine.id)
 
     @pytest.mark.timeout(0)
     def test_vcf_data_reading(self):
         for engine in all_engines():
+            if engine.id == "paircoal":
+                continue  # tested in test_paircoal_engine.py
             if engine.id != "momentsLD":
                 self._test_vcf_reading(engine.id)
 
@@ -366,6 +370,8 @@ def test_fsc_reading():
 
     vcf = os.path.join(DATA_PATH, 'fsc', 'test_data.vcf')
     for engine in all_engines():
+        if engine.id == "paircoal":
+            continue  # tested in test_paircoal_engine.py
         if engine.id == "momentsLD":
             continue
 
@@ -727,6 +733,8 @@ class TestSFSWithoutData(unittest.TestCase):
         dirname = tempfile.mkdtemp()
         try:
             for engine in all_engines():
+                if engine.id == "paircoal":
+                    continue  # tested in test_paircoal_engine.py
                 if engine.id not in ["dadi", "moments"]:
                     continue
                 values = np.arange(1, 26, dtype=float).reshape(5, 5)

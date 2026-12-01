@@ -84,3 +84,54 @@ class VCFDataHolder(DataHolder):
         # self.region_len = region_len
         self.bed_files_dir = bed_files_dir
         self.preprocessed_data = preprocessed_data
+
+
+TREE_SEQUENCE_EXTENSIONS = (".trees", ".tsz", ".ts")
+
+
+def is_tree_sequence_file(filename):
+    return str(filename).strip().lower().endswith(TREE_SEQUENCE_EXTENSIONS)
+
+
+class CoalescenceDataHolder(DataHolder):
+    """
+    Holder of pairwise coalescence-time data for the ``paircoal`` engine.
+
+    :param filename: paircoal counts file (``.npz``) or list of tree
+        sequence files (``.trees``/``.tsz``), one per chromosome.
+    :param popmap_file: file with two columns (sample name, population);
+        required for tree sequences.
+    :param coalescence_bin_edges: bin edges in generations (starting at 0)
+        for counts computed from tree sequences.
+    :param min_bin_time: bins that start before this time (generations)
+        are left out of the likelihood, which is then conditional on the
+        remaining bins.
+    :param fit_time_scale: if True, a common stretch of all coalescence
+        times (e.g. from an error in the mutation rate used to date the
+        ARG) is fitted inside each evaluation.
+    :param block_length: length (bp) of the genome blocks used for
+        uncertainty estimates, for tree sequences.
+    :param count_unit: number of base pairs one count stands for, for
+        tree sequences.
+    """
+    def __init__(self, filename, popmap_file=None, projections=None,
+                 outgroup=None, population_labels=None, sequence_length=None,
+                 coalescence_bin_edges=None, min_bin_time=0.0,
+                 fit_time_scale=False, block_length=5e6, count_unit=1e4):
+        if isinstance(filename, (list, tuple)) and len(filename) == 1:
+            filename = filename[0]
+        super(CoalescenceDataHolder, self).__init__(
+            filename=filename if isinstance(filename, str) else None,
+            projections=projections,
+            outgroup=outgroup,
+            population_labels=population_labels,
+            sequence_length=sequence_length,
+        )
+        if not isinstance(filename, str):
+            self.filename = [ensure_file_existence(f) for f in filename]
+        self.popmap_file = popmap_file
+        self.coalescence_bin_edges = coalescence_bin_edges
+        self.min_bin_time = min_bin_time
+        self.fit_time_scale = fit_time_scale
+        self.block_length = block_length
+        self.count_unit = count_unit

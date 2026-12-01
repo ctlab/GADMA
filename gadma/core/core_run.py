@@ -88,7 +88,9 @@ class CoreRun(object):
         # values in callbacks during optimization.
         self.aic_score = not self.settings.linked_snp_s
         has_boots = self.settings.directory_with_bootstrap is not None
-        self.claic_score = not self.aic_score and has_boots
+        # paircoal estimates CLAIC from the genome blocks of its data
+        has_blocks = self.settings.engine == "paircoal"
+        self.claic_score = not self.aic_score and (has_boots or has_blocks)
         self.boots = self.settings.bootstrap_data
 
         # 2.4 Create all necessary output dirs and files

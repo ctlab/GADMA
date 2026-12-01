@@ -10,4 +10,5 @@ Examples
    optimize_ga
    changing_theta_example
    structure_model_moments_ld_example
+   structure_model_paircoal_example
    inference_for_four_and_five_populations
