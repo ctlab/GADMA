@@ -5,7 +5,7 @@ with the `paircoal` engine. The data are true genealogies simulated with
 msprime; with real data they would be ARGs inferred from sequences
 (e.g. with SINGER, Relate or tsinfer + tsdate).
 
-Requirements: `pip install git+https://github.com/ras-nielsen/paircoal "tskit>=0.6" msprime`
+Requirements: `pip install paircoal "tskit>=0.6" msprime`
 
 1. Simulate the data (5 tree sequences and a popmap file, ~15 s):
 

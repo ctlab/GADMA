@@ -29,7 +29,7 @@ package, and ``tskit`` (version 0.6 or later) to read tree sequences:
 
 .. code-block:: console
 
-    $ pip install git+https://github.com/ras-nielsen/paircoal "tskit>=0.6"
+    $ pip install paircoal "tskit>=0.6"
 
 .. code-block:: none
 
