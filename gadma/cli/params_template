@@ -110,6 +110,10 @@ Fit time scale :
 #    Default: 5000000
 Block length : 
 
+#    If True, each run ends with a maximization of the likelihood with tight
+#    tolerances (paircoal engine only). Default: False
+Polish estimates : 
+
 #!!!
 #    Print parameters of the model in units of N_ref = N_A.
 #    N_A will be placed in brackets at the end of the string.

@@ -262,6 +262,52 @@ class PairCoalEngine(Engine):
         return godambe(pred_fn, x0, inner["data"].block_counts, keep,
                        step=eps, edges=inner["data"].edges, time_scale=delta)
 
+    def polish(self, values, maxiter=20000):
+        """
+        Maximizes the likelihood from ``values`` with tight tolerances
+        (L-BFGS-B on the logarithms of the continuous parameters, within
+        their domains). The composite log-likelihood is large in absolute
+        value, so optimizers with default tolerances can stop slightly
+        before the maximum. Discrete parameters (dynamics) and parameters
+        equal to 0 are kept fixed.
+
+        :returns: (values, log-likelihood); the given values and their
+            log-likelihood if no improvement is found.
+        """
+        from scipy.optimize import minimize
+        values = list(values)
+        y0 = self.evaluate(values)
+        if y0 is None:
+            return values, y0
+        variables = self.model.variables
+        idx = [i for i in self._continuous_indices() if values[i] > 0]
+        if not idx:
+            return values, y0
+        x0 = np.log([values[i] for i in idx])
+        bounds = []
+        for k, i in enumerate(idx):
+            lo, hi = variables[i].domain
+            lo = math.log(lo) if lo > 0 else x0[k] - 20.0
+            bounds.append((lo, math.log(hi)))
+        scale = max(abs(y0), 1.0)
+
+        def negll(x):
+            vals = list(values)
+            for k, i in enumerate(idx):
+                vals[i] = float(np.exp(x[k]))
+            y = self.evaluate(vals)
+            return np.inf if y is None else -y / scale
+
+        res = minimize(negll, x0, method="L-BFGS-B", bounds=bounds,
+                       options={"maxiter": maxiter, "ftol": 1e-15,
+                                "gtol": 1e-12})
+        if not np.isfinite(res.fun) or -res.fun * scale <= y0:
+            return values, y0
+        new = list(values)
+        for k, i in enumerate(idx):
+            new[i] = float(np.exp(res.x[k]))
+        return new, self.evaluate(new)
+
     def get_claic_component(self, x0, boots=None, *args, **kwargs):
         """
         tr(J H^-1) of the composite likelihood, estimated from the genome

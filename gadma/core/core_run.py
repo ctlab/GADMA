@@ -461,6 +461,15 @@ class CoreRun(object):
         constrain = self.engine.get_linear_constrain_for_optimizers()
         opt_kwargs['linear_constrain'] = constrain
         result = optimizer.optimize(f, variables, **opt_kwargs)
+        # paircoal: optional final maximization with tight tolerances
+        if (self.settings.polish_estimates and
+                hasattr(self.engine, "polish") and result.y is not None):
+            x_new, y_new = self.engine.polish(result.x)
+            if y_new is not None and y_new > result.y:
+                result.x = np.array(x_new, dtype=object) if any(
+                    isinstance(v, str) for v in x_new) else np.array(x_new)
+                result.y = y_new
+                self.callback(result.x, result.y)
         # generate code and draw model for the final model of this subrun
         self.iter_callback(result.x, result.y, final=True)
         self.intermediate_callback(result.x, result.y, final=False)

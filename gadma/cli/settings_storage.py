@@ -218,7 +218,8 @@ class SettingsStorage(object):
                    'generate_x_transform', 'global_log_transform',
                    'local_log_transform', 'inbreeding', 'selection',
                    'dominance', 'ancestral_size_as_parameter',
-                   'ancestral_state_misid_error', 'fit_time_scale']
+                   'ancestral_state_misid_error', 'fit_time_scale',
+                   'polish_estimates']
     _int_list_attrs = ['pts', 'initial_structure', 'final_structure',
                        'projections']
     _float_list_attrs = ['lower_bound', 'upper_bound',

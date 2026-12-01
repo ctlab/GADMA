@@ -56,6 +56,7 @@ coalescence_bin_edges = None
 min_bin_time = 0.0
 fit_time_scale = False
 block_length = 5000000.0
+polish_estimates = False
 
 # Custom model
 custom_filename = None

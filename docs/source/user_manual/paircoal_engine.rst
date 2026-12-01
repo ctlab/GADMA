@@ -13,6 +13,7 @@ paircoal engine: inference from pairwise coalescence times
     * ``Fit time scale`` - fit a common stretch of all coalescence times.
     * ``Block length`` - genome blocks (bp) for CLAIC and confidence
       intervals.
+    * ``Polish estimates`` - final maximization with tight tolerances.
 
 The ``paircoal`` engine infers demographic history from *pairwise
 coalescence times*: for every pair of sampled haplotypes and every position
@@ -120,6 +121,11 @@ of all sizes and times.
 
 Output, CLAIC and confidence intervals
 --------------------------------------
+
+The composite log-likelihood is large in absolute value, and the local
+search of GADMA can stop slightly before the maximum (in our simulations by
+less than half a standard error). With ``Polish estimates : True`` each run
+ends with a maximization with tight tolerances.
 
 The data comparison plot shows observed and expected densities of
 coalescence times for each pair of sample groups. ``*_paircoal_code.py``

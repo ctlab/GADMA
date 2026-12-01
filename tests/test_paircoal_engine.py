@@ -102,6 +102,19 @@ class TestPairCoalEngine(unittest.TestCase):
             namespace["popt"]), namespace["load_data"]())
         self.assertAlmostEqual(ll, engine.evaluate(TRUTH), places=6)
 
+    def test_polish(self):
+        engine = self.get_engine()
+        start = list(TRUTH)
+        start[3] *= 1.05
+        start[8] *= 0.8
+        y0 = engine.evaluate(start)
+        values, y = engine.polish(start)
+        self.assertGreater(y, y0)
+        self.assertEqual(values[6:8], ["Sud", "Exp"])
+        again, y2 = engine.polish(values)
+        # a second polishing finds (almost) nothing more
+        self.assertLess(y2 - y, 1.0)
+
     def test_godambe_and_claic(self):
         engine = self.get_engine()
         res = engine.godambe(TRUTH)
@@ -157,7 +170,8 @@ class TestPairCoalEngine(unittest.TestCase):
                     "Number of repeats : 1\n"
                     "Number of processes : 1\n"
                     "Global maxeval : 40\n"
-                    "Local maxeval : 20\n")
+                    "Local maxeval : 20\n"
+                    "Polish estimates : True\n")
         old_argv = copy.copy(sys.argv)
         try:
             sys.argv = ["gadma", "-p", params]
